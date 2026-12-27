@@ -20,8 +20,8 @@ func _ready() -> void:
 	_add_action("attack", [KEY_J, KEY_F])
 	_add_action("restart", [KEY_R])
 	_build_world()
-	player = _fighter("Ryder", preload("res://art/ryder_back.png"), Vector3(0, 2, 4), false)
-	bot = _fighter("Nova", preload("res://art/nova_front.png"), Vector3(0, 2, -3), true)
+	player = _fighter("Ryder", Color(0.9, 0.15, 0.08), Vector3(0, 2, 4), false)
+	bot = _fighter("Nova", Color(0.55, 0.25, 0.9), Vector3(0, 2, -3), true)
 	player.target = bot
 	bot.target = player
 	add_child(player)
@@ -38,10 +38,10 @@ func _add_action(action: String, keys: Array) -> void:
 		event.physical_keycode = key
 		InputMap.action_add_event(action, event)
 
-func _fighter(n: String, picture: Texture2D, at: Vector3, is_bot: bool) -> CharacterBody3D:
+func _fighter(n: String, c: Color, at: Vector3, is_bot: bool) -> CharacterBody3D:
 	var f := Fighter.new()
 	f.display_name = n
-	f.picture = picture
+	f.colour = c
 	f.spawn = at
 	f.is_bot = is_bot
 	return f
