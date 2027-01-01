@@ -10,6 +10,7 @@ var hud: Label
 var stick: Control
 var camera: Camera3D
 var heading := Vector3.FORWARD   # from the player towards the enemy
+var shake := 0.0
 
 func _ready() -> void:
 	_add_action("left", [KEY_A, KEY_LEFT])
@@ -18,10 +19,12 @@ func _ready() -> void:
 	_add_action("back", [KEY_S, KEY_DOWN])
 	_add_action("jump", [KEY_SPACE])
 	_add_action("attack", [KEY_J, KEY_F])
+	_add_action("power", [KEY_K, KEY_G])
 	_add_action("restart", [KEY_R])
 	_build_world()
 	player = _fighter("Ryder", Color(0.9, 0.15, 0.08), Vector3(0, 2, 4), false)
-	bot = _fighter("Nova", Color(0.55, 0.25, 0.9), Vector3(0, 2, -3), true)
+	bot = _fighter("Nova", Color(0.45, 0.22, 0.85), Vector3(0, 2, -3), true)
+	bot.element = "water"
 	player.target = bot
 	bot.target = player
 	add_child(player)
@@ -88,6 +91,9 @@ func _build_world() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, -30, 0)
+	sun.light_energy = 0.75
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 40.0
 	add_child(sun)
 
 	var sky_material := ProceduralSkyMaterial.new()
@@ -102,7 +108,7 @@ func _build_world() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.7, 0.7, 0.8)
-	env.ambient_light_energy = 0.6
+	env.ambient_light_energy = 0.45
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -142,6 +148,7 @@ func _build_ui() -> void:
 	layer.add_child(stick)
 	_button(layer, "HIT", "attack", Control.PRESET_BOTTOM_RIGHT, Vector2(-330, -170))
 	_button(layer, "JUMP", "jump", Control.PRESET_BOTTOM_RIGHT, Vector2(-170, -170))
+	_button(layer, "POWER", "power", Control.PRESET_BOTTOM_RIGHT, Vector2(-170, -330))
 	_button(layer, "AGAIN", "restart", Control.PRESET_TOP_RIGHT, Vector2(-170, 80))
 
 # TouchScreenButton supports several fingers at once (move and jump together).
@@ -191,6 +198,10 @@ func _physics_process(delta: float) -> void:
 	var side := heading.cross(Vector3.UP)
 	player.wish = (side * move.x - heading * move.y).limit_length(1.0)
 	_update_camera(min(delta * 3.0, 1.0))
+	# Camera shake after a hit.
+	shake = max(shake - delta, 0.0)
+	camera.h_offset = randf_range(-shake, shake) * 0.5
+	camera.v_offset = randf_range(-shake, shake) * 0.5
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("restart"):
